@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Winter Strength & Hypertrophy</title>
+  <title>GainsBot</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="Workout">
+  <meta name="apple-mobile-web-app-title" content="GainsBot">
 
   <style>
     :root {
@@ -60,10 +60,9 @@
     }
 
     .app-subtitle {
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--amber-dark);
     }
 
@@ -145,6 +144,7 @@
       margin-bottom: 16px;
       -webkit-overflow-scrolling: touch;
       scrollbar-width: none;
+      align-items: center;
     }
     .day-selector-scroll::-webkit-scrollbar {
       display: none;
@@ -174,6 +174,19 @@
     .day-tab .tag {
       font-size: 0.68rem;
       opacity: 0.75;
+    }
+
+    .add-day-tab-btn {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background-color: transparent;
+      border: 1px dashed var(--border-dark);
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--amber-dark);
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .day-banner {
@@ -208,11 +221,25 @@
 
     .day-controls {
       display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
       padding-top: 10px;
       border-top: 1px dashed var(--border);
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .day-reorder-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-actions-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     .day-btn {
@@ -220,6 +247,21 @@
       border: none;
       color: var(--amber-dark);
       font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .day-btn.danger {
+      color: var(--danger);
+    }
+
+    .reorder-btn {
+      background-color: var(--card-inner);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -267,13 +309,30 @@
       width: 100%;
     }
 
+    .exercise-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ex-order-btn {
+      background-color: var(--card-inner);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      color: var(--text-muted);
+    }
+
     .delete-ex-btn {
       background: none;
       border: none;
       color: #b0afaa;
-      font-size: 1rem;
+      font-size: 1.1rem;
       cursor: pointer;
       padding: 0 4px;
+      margin-left: 4px;
     }
     .delete-ex-btn:hover {
       color: var(--danger);
@@ -392,6 +451,21 @@
       margin-top: 4px;
     }
 
+    .rest-day-notice {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 16px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .rest-day-notice p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
     .session-notes-box {
       margin-top: 18px;
       background-color: var(--card-bg);
@@ -491,7 +565,7 @@
 <div class="app-container">
   <header>
     <div class="header-top">
-      <span class="app-subtitle">Apple Notes Split</span>
+      <span class="app-subtitle">GainsBot</span>
       <div class="actions-row">
         <button class="icon-btn" onclick="openBackupModal()">Backup</button>
       </div>
@@ -576,7 +650,15 @@
     },
     {
       id: "day-3",
-      name: "Day 3: Push (Hypertrophy)",
+      name: "Day 3: Rest & Mobility",
+      type: "Rest Day",
+      desc: "Active recovery: 20-30 min walk, loaded mobility, hydration.",
+      notes: "",
+      exercises: []
+    },
+    {
+      id: "day-4",
+      name: "Day 4: Push (Hypertrophy)",
       type: "Volume 3-4×8-10",
       desc: "Goal: High volume, strict 2-3s eccentrics, no flat barbell bench.",
       notes: "",
@@ -590,8 +672,8 @@
       ]
     },
     {
-      id: "day-4",
-      name: "Day 4: Pull (Hypertrophy)",
+      id: "day-5",
+      name: "Day 5: Pull (Hypertrophy)",
       type: "Volume 3-4×8-10",
       desc: "Goal: Upper-back pump, full stretch on lats.",
       notes: "",
@@ -605,8 +687,8 @@
       ]
     },
     {
-      id: "day-5",
-      name: "Day 5: Legs (Hypertrophy)",
+      id: "day-6",
+      name: "Day 6: Legs (Hypertrophy)",
       type: "Volume 3-4×8-10",
       desc: "Goal: Quad & hamstring pump with low axial spinal compression.",
       notes: "",
@@ -707,67 +789,97 @@
       titleSpan.textContent = day.name.split(":")[0];
       const typeSpan = document.createElement("span");
       typeSpan.className = "tag";
-      typeSpan.textContent = day.type.includes("Strength") ? "Strength" : "Volume";
+      typeSpan.textContent = day.type ? day.type.split(" ")[0] : "Workout";
 
       btn.appendChild(titleSpan);
       btn.appendChild(typeSpan);
       container.appendChild(btn);
     });
+
+    const addDayBtn = document.createElement("button");
+    addDayBtn.className = "add-day-tab-btn";
+    addDayBtn.textContent = "+ Add Day";
+    addDayBtn.onclick = addNewDay;
+    container.appendChild(addDayBtn);
   }
 
   function renderDayContent() {
+    const week = getWeek();
     const day = getDay();
     const container = document.getElementById("dayContent");
+    const dayIndex = week.days.findIndex(d => d.id === day.id);
 
-    let exercisesHtml = day.exercises.map((ex, exIdx) => {
-      let setsHtml = ex.sets.map((set, sIdx) => `
-        <div class="set-row ${set.done ? 'completed' : ''}">
-          <div class="set-num">${sIdx + 1}</div>
-          <div class="input-wrap">
-            <input type="number" class="val-input" value="${set.lbs !== undefined ? set.lbs : ''}" placeholder="0" 
-              onchange="updateSetVal(${exIdx}, ${sIdx}, 'lbs', this.value)" inputmode="decimal">
-            <span class="unit">lbs</span>
-          </div>
-          <div class="input-wrap">
-            <input type="number" class="val-input" value="${set.reps !== undefined ? set.reps : ''}" placeholder="0"
-              onchange="updateSetVal(${exIdx}, ${sIdx}, 'reps', this.value)" inputmode="numeric">
-            <span class="unit">reps</span>
-          </div>
-          <div class="apple-checkbox ${set.done ? 'checked' : ''}" 
-            onclick="toggleSetCheck(${exIdx}, ${sIdx})"></div>
-          <button class="del-set-btn" onclick="deleteSet(${exIdx}, ${sIdx})">×</button>
-        </div>
-      `).join("");
+    let exercisesHtml = "";
 
-      return `
-        <div class="exercise-card">
-          <div class="exercise-head">
-            <div class="exercise-title-box">
-              <input class="exercise-name-input" value="${ex.name}" 
-                onchange="updateExerciseField(${exIdx}, 'name', this.value)">
-              <input class="exercise-scheme-input" value="${ex.target}" 
-                onchange="updateExerciseField(${exIdx}, 'target', this.value)">
-            </div>
-            <button class="delete-ex-btn" title="Delete Exercise" onclick="deleteExercise(${exIdx})">✕</button>
-          </div>
-          <div class="sets-table">
-            ${setsHtml}
-          </div>
-          <div class="ex-footer">
-            <button class="add-set-link" onclick="addSet(${exIdx})">+ Add Set</button>
-            <button class="day-btn" onclick="toggleAllSetsForExercise(${exIdx})">Check/Uncheck All</button>
-          </div>
+    if (day.exercises.length === 0) {
+      exercisesHtml = `
+        <div class="rest-day-notice">
+          <p>No workouts scheduled for this day.</p>
+          <button class="icon-btn" onclick="addNewExercise()">+ Add an Exercise to this Day</button>
         </div>
       `;
-    }).join("");
+    } else {
+      exercisesHtml = day.exercises.map((ex, exIdx) => {
+        let setsHtml = ex.sets.map((set, sIdx) => `
+          <div class="set-row ${set.done ? 'completed' : ''}">
+            <div class="set-num">${sIdx + 1}</div>
+            <div class="input-wrap">
+              <input type="number" class="val-input" value="${set.lbs !== undefined ? set.lbs : ''}" placeholder="0" 
+                onchange="updateSetVal(${exIdx}, ${sIdx}, 'lbs', this.value)" inputmode="decimal">
+              <span class="unit">lbs</span>
+            </div>
+            <div class="input-wrap">
+              <input type="number" class="val-input" value="${set.reps !== undefined ? set.reps : ''}" placeholder="0" 
+                onchange="updateSetVal(${exIdx}, ${sIdx}, 'reps', this.value)" inputmode="numeric">
+              <span class="unit">reps</span>
+            </div>
+            <div class="apple-checkbox ${set.done ? 'checked' : ''}" 
+              onclick="toggleSetCheck(${exIdx}, ${sIdx})"></div>
+            <button class="del-set-btn" onclick="deleteSet(${exIdx}, ${sIdx})">×</button>
+          </div>
+        `).join("");
+
+        return `
+          <div class="exercise-card">
+            <div class="exercise-head">
+              <div class="exercise-title-box">
+                <input class="exercise-name-input" value="${ex.name}" 
+                  onchange="updateExerciseField(${exIdx}, 'name', this.value)">
+                <input class="exercise-scheme-input" value="${ex.target}" 
+                  onchange="updateExerciseField(${exIdx}, 'target', this.value)">
+              </div>
+              <div class="exercise-actions">
+                <button class="ex-order-btn" title="Move Up" onclick="moveExercise(${exIdx}, -1)">↑</button>
+                <button class="ex-order-btn" title="Move Down" onclick="moveExercise(${exIdx}, 1)">↓</button>
+                <button class="delete-ex-btn" title="Delete Exercise" onclick="deleteExercise(${exIdx})">✕</button>
+              </div>
+            </div>
+            <div class="sets-table">
+              ${setsHtml}
+            </div>
+            <div class="ex-footer">
+              <button class="add-set-link" onclick="addSet(${exIdx})">+ Add Set</button>
+              <button class="day-btn" onclick="toggleAllSetsForExercise(${exIdx})">Check/Uncheck All</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
 
     container.innerHTML = `
       <div class="day-banner">
         <input class="day-title-input" value="${day.name}" onchange="updateDayField('name', this.value)">
         <input class="day-desc-input" value="${day.desc}" onchange="updateDayField('desc', this.value)">
         <div class="day-controls">
-          <button class="day-btn" onclick="clearDayChecks()">Clear Checks</button>
-          <button class="day-btn" onclick="resetDayWeights()">Reset Weights</button>
+          <div class="day-reorder-group">
+            <span style="font-size:0.75rem; color:var(--text-muted); font-weight:600;">Day Order:</span>
+            <button class="reorder-btn" onclick="moveDay(${dayIndex}, -1)" ${dayIndex === 0 ? 'disabled style="opacity:0.4"' : ''}>← Earlier</button>
+            <button class="reorder-btn" onclick="moveDay(${dayIndex}, 1)" ${dayIndex === week.days.length - 1 ? 'disabled style="opacity:0.4"' : ''}>Later →</button>
+          </div>
+          <div class="day-actions-group">
+            <button class="day-btn" onclick="clearDayChecks()">Clear Checks</button>
+            <button class="day-btn danger" onclick="deleteDay(${dayIndex})">Delete Day</button>
+          </div>
         </div>
       </div>
 
@@ -790,10 +902,66 @@
     if (field === 'name') renderDayTabs();
   }
 
+  function moveDay(index, delta) {
+    const week = getWeek();
+    const newIndex = index + delta;
+    if (newIndex >= 0 && newIndex < week.days.length) {
+      const moved = week.days.splice(index, 1)[0];
+      week.days.splice(newIndex, 0, moved);
+      saveData();
+      render();
+    }
+  }
+
+  function addNewDay() {
+    const dayName = prompt("Enter day name (e.g., Saturday: Legs or Day 7: Arms):", "Saturday: Legs");
+    if (!dayName) return;
+
+    const week = getWeek();
+    const newDayId = "day-" + Date.now();
+    week.days.push({
+      id: newDayId,
+      name: dayName,
+      type: "Hypertrophy",
+      desc: "Optional weekend volume session",
+      notes: "",
+      exercises: []
+    });
+
+    appData.currentDayId = newDayId;
+    saveData();
+    render();
+  }
+
+  function deleteDay(index) {
+    const week = getWeek();
+    if (week.days.length <= 1) {
+      alert("You must keep at least one day in the week.");
+      return;
+    }
+    if (confirm("Delete this day from this week?")) {
+      week.days.splice(index, 1);
+      appData.currentDayId = week.days[0].id;
+      saveData();
+      render();
+    }
+  }
+
   function updateExerciseField(exIdx, field, val) {
     const day = getDay();
     day.exercises[exIdx][field] = val;
     saveData();
+  }
+
+  function moveExercise(exIdx, delta) {
+    const day = getDay();
+    const newIdx = exIdx + delta;
+    if (newIdx >= 0 && newIdx < day.exercises.length) {
+      const moved = day.exercises.splice(exIdx, 1)[0];
+      day.exercises.splice(newIdx, 0, moved);
+      saveData();
+      renderDayContent();
+    }
   }
 
   function updateSetVal(exIdx, setIdx, field, val) {
@@ -868,19 +1036,6 @@
     renderDayContent();
   }
 
-  function resetDayWeights() {
-    if (confirm("Reset checks for this day?")) {
-      const day = getDay();
-      day.exercises.forEach(ex => {
-        ex.sets.forEach(s => {
-          s.done = false;
-        });
-      });
-      saveData();
-      renderDayContent();
-    }
-  }
-
   function openNewWeekModal() {
     document.getElementById("newWeekModal").style.display = "flex";
   }
@@ -933,7 +1088,7 @@
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
     const dlAnchor = document.createElement('a');
     dlAnchor.setAttribute("href", dataStr);
-    dlAnchor.setAttribute("download", `workout_backup_${new Date().toISOString().slice(0,10)}.json`);
+    dlAnchor.setAttribute("download", `gainsbot_backup_${new Date().toISOString().slice(0,10)}.json`);
     dlAnchor.click();
     closeBackupModal();
   }
