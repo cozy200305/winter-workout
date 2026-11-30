@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>GainsBot</title>
+  <title>GainsBot — Block 2</title>
 
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -548,6 +548,12 @@
       border-color: var(--amber);
     }
 
+    .modal-btn.danger-btn {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
     .modal-close {
       margin-top: 12px;
       background: none;
@@ -565,9 +571,9 @@
 <div class="app-container">
   <header>
     <div class="header-top">
-      <span class="app-subtitle">GainsBot</span>
+      <span class="app-subtitle">GainsBot — Block 2</span>
       <div class="actions-row">
-        <button class="icon-btn" onclick="openBackupModal()">Backup</button>
+        <button class="icon-btn" onclick="openBackupModal()">Backup / Reset</button>
       </div>
     </div>
 
@@ -606,113 +612,117 @@
 
 <div class="modal-backdrop" id="backupModal">
   <div class="modal-box">
-    <h3>Data & Backups</h3>
-    <p>Export your full workout log to JSON or restore from an existing file.</p>
+    <h3>Data & Schedule Reset</h3>
+    <p>Export your workout log, restore a backup, or reset to the default Block 2 Mon–Sun schedule.</p>
     <div class="modal-options">
       <button class="modal-btn primary" onclick="exportData()">Download Backup (JSON)</button>
       <input type="file" id="importInput" style="display:none" onchange="importData(event)">
       <button class="modal-btn" onclick="document.getElementById('importInput').click()">Restore from File</button>
+      <button class="modal-btn danger-btn" onclick="factoryReset()">Reset App to Block 2 Default Split</button>
     </div>
     <button class="modal-close" onclick="closeBackupModal()">Close</button>
   </div>
 </div>
 
 <script>
+  const STORAGE_KEY = "gainsbot_block2_data";
+
   const DEFAULT_DAYS = [
     {
-      id: "day-1",
-      name: "Day 1: Upper (Strength)",
-      type: "Strength 3×5",
-      desc: "Goal: 3×5 heavy compounds. Low-incline DB bench (no flat bench).",
+      id: "mon",
+      name: "Monday: Upper (Strength)",
+      type: "Strength",
+      desc: "Block 2 — 3×5 heavy compounds. Low-incline barbell press, assisted pull-ups/dips.",
       notes: "",
       exercises: [
-        { id: "e1", name: "Low-Incline DB Press (15°–30°)", target: "3 sets × 5 reps", sets: [{lbs: 75, reps: 5, done: false}, {lbs: 75, reps: 5, done: false}, {lbs: 75, reps: 5, done: false}] },
-        { id: "e2", name: "Weighted Pull-Ups (or Lat Pulldown)", target: "3 sets × 5 reps", sets: [{lbs: 25, reps: 5, done: false}, {lbs: 25, reps: 5, done: false}, {lbs: 25, reps: 5, done: false}] },
-        { id: "e3", name: "Standing Overhead Barbell Press", target: "3 sets × 5 reps", sets: [{lbs: 115, reps: 5, done: false}, {lbs: 115, reps: 5, done: false}, {lbs: 115, reps: 5, done: false}] },
-        { id: "e4", name: "Pendlay / Chest-Supported T-Bar Row", target: "3 sets × 5 reps", sets: [{lbs: 145, reps: 5, done: false}, {lbs: 145, reps: 5, done: false}, {lbs: 145, reps: 5, done: false}] },
-        { id: "e5", name: "Heavy Dips (or Close-Grip Incline DB)", target: "3 sets × 6–8 reps", sets: [{lbs: 0, reps: 8, done: false}, {lbs: 0, reps: 8, done: false}, {lbs: 0, reps: 8, done: false}] },
-        { id: "e6", name: "Heavy Dumbbell Hammer Curls", target: "3 sets × 6–8 reps", sets: [{lbs: 35, reps: 8, done: false}, {lbs: 35, reps: 8, done: false}, {lbs: 35, reps: 8, done: false}] }
+        { id: "b2-e1", name: "Low-Incline Barbell Press (or Smith Incline)", target: "3 sets × 5 reps", sets: [{lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}] },
+        { id: "b2-e2", name: "Assisted Pull-Ups (Wide or Supinated)", target: "3 sets × 5 reps", sets: [{lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}] },
+        { id: "b2-e3", name: "Seated Dumbbell Shoulder Press", target: "3 sets × 5 reps", sets: [{lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}] },
+        { id: "b2-e4", name: "Pendlay Row (or Chest-Supported Machine Row)", target: "3 sets × 5 reps", sets: [{lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}] },
+        { id: "b2-e5", name: "Assisted Dips (Chest/Tricep Focus)", target: "3 sets × 6–8 reps", sets: [{lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e6", name: "EZ-Bar Bicep Curls", target: "3 sets × 6–8 reps", sets: [{lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}] }
       ]
     },
     {
-      id: "day-2",
-      name: "Day 2: Lower (Strength)",
-      type: "Strength 3×5",
-      desc: "Goal: Maximal lower-body force. Controlled descent.",
+      id: "tue",
+      name: "Tuesday: Lower (Strength)",
+      type: "Strength",
+      desc: "Block 2 — 3×5 heavy lower. Front/Hack squat & Barbell RDL.",
       notes: "",
       exercises: [
-        { id: "e7", name: "Back Squat (or Safety Squat Bar)", target: "3 sets × 5 reps", sets: [{lbs: 225, reps: 5, done: false}, {lbs: 225, reps: 5, done: false}, {lbs: 225, reps: 5, done: false}] },
-        { id: "e8", name: "Deadlift (Conventional or Trap-Bar)", target: "3 sets × 5 reps", sets: [{lbs: 275, reps: 5, done: false}, {lbs: 275, reps: 5, done: false}, {lbs: 275, reps: 5, done: false}] },
-        { id: "e9", name: "Bulgarian Split Squats (Dumbbells)", target: "3 sets × 6–8 reps", sets: [{lbs: 40, reps: 8, done: false}, {lbs: 40, reps: 8, done: false}, {lbs: 40, reps: 8, done: false}] },
-        { id: "e10", name: "Standing Calf Raises (2s pause)", target: "3 sets × 6–8 reps", sets: [{lbs: 180, reps: 8, done: false}, {lbs: 180, reps: 8, done: false}, {lbs: 180, reps: 8, done: false}] },
-        { id: "e11", name: "Hanging Leg Raises / Ab Wheel", target: "3 sets × 10–12 reps", sets: [{lbs: 0, reps: 10, done: false}, {lbs: 0, reps: 10, done: false}, {lbs: 0, reps: 10, done: false}] }
+        { id: "b2-e7", name: "Front Squat (or Hack Squat / Safety Squat Bar)", target: "3 sets × 5 reps", sets: [{lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}] },
+        { id: "b2-e8", name: "Romanian Deadlift (Barbell)", target: "3 sets × 5 reps", sets: [{lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}, {lbs: "", reps: 5, done: false}] },
+        { id: "b2-e9", name: "Barbell or Dumbbell Reverse Lunges", target: "3 sets × 6–8 reps/leg", sets: [{lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e10", name: "Leg Press Calf Raises (2s pause)", target: "3 sets × 6–8 reps", sets: [{lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e11", name: "Cable Crunches (or Decline Sit-Ups)", target: "3 sets × 10–12 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}] }
       ]
     },
     {
-      id: "day-3",
-      name: "Day 3: Rest & Mobility",
-      type: "Rest Day",
-      desc: "Active recovery: 20-30 min walk, loaded mobility, hydration.",
+      id: "wed",
+      name: "Wednesday: Rest & Mobility",
+      type: "Off Day",
+      desc: "Scheduled rest day: 20-30 min walk, light mobility, hydration.",
       notes: "",
       exercises: []
     },
     {
-      id: "day-4",
-      name: "Day 4: Push (Hypertrophy)",
-      type: "Volume 3-4×8-10",
-      desc: "Goal: High volume, strict 2-3s eccentrics, no flat barbell bench.",
+      id: "thu",
+      name: "Thursday: Push (Hypertrophy)",
+      type: "Volume",
+      desc: "Block 2 — 3–4×8–10 volume. 30° Incline DB, converging press, cable lateral raises.",
       notes: "",
       exercises: [
-        { id: "e12", name: "Plate-Loaded Incline Chest Press", target: "4 sets × 8–10 reps", sets: [{lbs: 140, reps: 10, done: false}, {lbs: 140, reps: 10, done: false}, {lbs: 140, reps: 9, done: false}, {lbs: 140, reps: 8, done: false}] },
-        { id: "e13", name: "Flat Neutral-Grip DB Press", target: "3 sets × 8–10 reps", sets: [{lbs: 65, reps: 10, done: false}, {lbs: 65, reps: 9, done: false}, {lbs: 65, reps: 8, done: false}] },
-        { id: "e14", name: "Cable Flyes (1s contraction pause)", target: "3 sets × 10–12 reps", sets: [{lbs: 30, reps: 12, done: false}, {lbs: 30, reps: 11, done: false}, {lbs: 30, reps: 10, done: false}] },
-        { id: "e15", name: "Dumbbell Lateral Raises", target: "4 sets × 10–12 reps", sets: [{lbs: 25, reps: 12, done: false}, {lbs: 25, reps: 12, done: false}, {lbs: 25, reps: 10, done: false}, {lbs: 25, reps: 10, done: false}] },
-        { id: "e16", name: "Overhead Cable Rope Triceps Ext", target: "3 sets × 8–10 reps", sets: [{lbs: 50, reps: 10, done: false}, {lbs: 50, reps: 10, done: false}, {lbs: 50, reps: 9, done: false}] },
-        { id: "e17", name: "Straight-Bar Cable Triceps Pushdowns", target: "3 sets × 8–10 reps", sets: [{lbs: 60, reps: 10, done: false}, {lbs: 60, reps: 10, done: false}, {lbs: 60, reps: 8, done: false}] }
+        { id: "b2-e12", name: "Incline Dumbbell Press (30°)", target: "4 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e13", name: "Converging Chest Press Machine", target: "3 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e14", name: "Pec Deck / Machine Flyes (1s squeeze)", target: "3 sets × 10–12 reps", sets: [{lbs: "", reps: 12, done: false}, {lbs: "", reps: 11, done: false}, {lbs: "", reps: 10, done: false}] },
+        { id: "b2-e15", name: "Cable Lateral Raises", target: "4 sets × 10–12 reps", sets: [{lbs: "", reps: 12, done: false}, {lbs: "", reps: 12, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}] },
+        { id: "b2-e16", name: "EZ-Bar Skull Crushers (or Incline Overhead DB Ext)", target: "3 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}] },
+        { id: "b2-e17", name: "Single-Arm Cable Triceps Kickbacks / Ext", target: "3 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 8, done: false}] }
       ]
     },
     {
-      id: "day-5",
-      name: "Day 5: Pull (Hypertrophy)",
-      type: "Volume 3-4×8-10",
-      desc: "Goal: Upper-back pump, full stretch on lats.",
+      id: "fri",
+      name: "Friday: Pull (Hypertrophy)",
+      type: "Volume",
+      desc: "Block 2 — 3–4×8–10 volume. Single-arm pulldowns, wide T-bar rows, Bayesian curls.",
       notes: "",
       exercises: [
-        { id: "e18", name: "Neutral-Grip Lat Pulldown", target: "4 sets × 8–10 reps", sets: [{lbs: 130, reps: 10, done: false}, {lbs: 130, reps: 10, done: false}, {lbs: 130, reps: 8, done: false}, {lbs: 130, reps: 8, done: false}] },
-        { id: "e19", name: "Seated Cable Row (Mid-Grip)", target: "4 sets × 8–10 reps", sets: [{lbs: 140, reps: 10, done: false}, {lbs: 140, reps: 10, done: false}, {lbs: 140, reps: 9, done: false}, {lbs: 140, reps: 8, done: false}] },
-        { id: "e20", name: "Chest-Supported DB Rear Delt Row", target: "3 sets × 10–12 reps", sets: [{lbs: 30, reps: 12, done: false}, {lbs: 30, reps: 11, done: false}, {lbs: 30, reps: 10, done: false}] },
-        { id: "e21", name: "Face Pulls (External Rotation)", target: "3 sets × 12–15 reps", sets: [{lbs: 45, reps: 15, done: false}, {lbs: 45, reps: 14, done: false}, {lbs: 45, reps: 12, done: false}] },
-        { id: "e22", name: "Incline Dumbbell Bicep Curls", target: "3 sets × 8–10 reps", sets: [{lbs: 30, reps: 10, done: false}, {lbs: 30, reps: 9, done: false}, {lbs: 30, reps: 8, done: false}] },
-        { id: "e23", name: "Preacher Curls (EZ-Bar or DB)", target: "3 sets × 8–10 reps", sets: [{lbs: 60, reps: 10, done: false}, {lbs: 60, reps: 9, done: false}, {lbs: 60, reps: 8, done: false}] }
+        { id: "b2-e18", name: "Single-Arm Lat Pulldown (or Underhand Pulldown)", target: "4 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 8, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e19", name: "Chest-Supported T-Bar Row (Wide Pronated)", target: "4 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e20", name: "Reverse Pec Deck (Rear Delts)", target: "3 sets × 10–12 reps", sets: [{lbs: "", reps: 12, done: false}, {lbs: "", reps: 11, done: false}, {lbs: "", reps: 10, done: false}] },
+        { id: "b2-e21", name: "Cable Face Pulls (Rope)", target: "3 sets × 12–15 reps", sets: [{lbs: "", reps: 15, done: false}, {lbs: "", reps: 14, done: false}, {lbs: "", reps: 12, done: false}] },
+        { id: "b2-e22", name: "Bayesian Cable Bicep Curls", target: "3 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}, {lbs: "", reps: 8, done: false}] },
+        { id: "b2-e23", name: "Spider Curls (or Machine Preacher Curls)", target: "3 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}, {lbs: "", reps: 8, done: false}] }
       ]
     },
     {
-      id: "day-6",
-      name: "Day 6: Legs (Hypertrophy)",
-      type: "Volume 3-4×8-10",
-      desc: "Goal: Quad & hamstring pump with low axial spinal compression.",
+      id: "sat",
+      name: "Saturday: Off / Optional Legs",
+      type: "Off Day",
+      desc: "Weekend off by default. Tap below to load Block 2 Hypertrophy Legs.",
       notes: "",
-      exercises: [
-        { id: "e24", name: "Leg Press (Mid Stance)", target: "4 sets × 8–10 reps", sets: [{lbs: 360, reps: 10, done: false}, {lbs: 360, reps: 10, done: false}, {lbs: 360, reps: 10, done: false}, {lbs: 360, reps: 9, done: false}] },
-        { id: "e25", name: "Romanian Deadlift (DBs or Barbell)", target: "3 sets × 8–10 reps", sets: [{lbs: 185, reps: 10, done: false}, {lbs: 185, reps: 9, done: false}, {lbs: 185, reps: 8, done: false}] },
-        { id: "e26", name: "Walking Dumbbell Lunges", target: "3 sets × 10 steps/leg", sets: [{lbs: 35, reps: 10, done: false}, {lbs: 35, reps: 10, done: false}, {lbs: 35, reps: 10, done: false}] },
-        { id: "e27", name: "Lying or Seated Leg Curls", target: "3 sets × 8–10 reps", sets: [{lbs: 110, reps: 10, done: false}, {lbs: 110, reps: 10, done: false}, {lbs: 110, reps: 8, done: false}] },
-        { id: "e28", name: "Leg Extensions (2s top pause)", target: "3 sets × 10–12 reps", sets: [{lbs: 120, reps: 12, done: false}, {lbs: 120, reps: 11, done: false}, {lbs: 120, reps: 10, done: false}] },
-        { id: "e29", name: "Seated Calf Raises", target: "4 sets × 10–12 reps", sets: [{lbs: 90, reps: 12, done: false}, {lbs: 90, reps: 12, done: false}, {lbs: 90, reps: 11, done: false}, {lbs: 90, reps: 10, done: false}] }
-      ]
+      exercises: []
+    },
+    {
+      id: "sun",
+      name: "Sunday: Rest & Recovery",
+      type: "Off Day",
+      desc: "Full rest day before Monday Upper Strength.",
+      notes: "",
+      exercises: []
     }
   ];
 
   let appData = {
     currentWeekId: "week-1",
-    currentDayId: "day-1",
+    currentDayId: "mon",
     weeks: [
       { id: "week-1", title: "Week 1", days: JSON.parse(JSON.stringify(DEFAULT_DAYS)) }
     ]
   };
 
   function loadData() {
-    const saved = localStorage.getItem("winter_workout_apple_app");
+    const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
       try {
         appData = JSON.parse(saved);
@@ -723,7 +733,7 @@
   }
 
   function saveData() {
-    localStorage.setItem("winter_workout_apple_app", JSON.stringify(appData));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
   }
 
   function getWeek() {
@@ -789,7 +799,7 @@
       titleSpan.textContent = day.name.split(":")[0];
       const typeSpan = document.createElement("span");
       typeSpan.className = "tag";
-      typeSpan.textContent = day.type ? day.type.split(" ")[0] : "Workout";
+      typeSpan.textContent = day.exercises.length === 0 ? "Off" : (day.type || "Workout");
 
       btn.appendChild(titleSpan);
       btn.appendChild(typeSpan);
@@ -812,10 +822,14 @@
     let exercisesHtml = "";
 
     if (day.exercises.length === 0) {
+      const isSat = day.id === "sat" || day.name.toLowerCase().includes("saturday");
       exercisesHtml = `
         <div class="rest-day-notice">
-          <p>No workouts scheduled for this day.</p>
-          <button class="icon-btn" onclick="addNewExercise()">+ Add an Exercise to this Day</button>
+          <p>No workouts scheduled for ${day.name.split(":")[0]}.</p>
+          <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+            <button class="icon-btn" onclick="addNewExercise()">+ Add Custom Exercise</button>
+            ${isSat ? `<button class="icon-btn" style="border-color:var(--amber); color:var(--amber-dark);" onclick="loadBlock2LegsPreset()">Load Block 2 Legs</button>` : ''}
+          </div>
         </div>
       `;
     } else {
@@ -829,7 +843,7 @@
               <span class="unit">lbs</span>
             </div>
             <div class="input-wrap">
-              <input type="number" class="val-input" value="${set.reps !== undefined ? set.reps : ''}" placeholder="0" 
+              <input type="number" class="val-input" value="${set.reps !== undefined ? set.reps : ''}" placeholder="0"
                 onchange="updateSetVal(${exIdx}, ${sIdx}, 'reps', this.value)" inputmode="numeric">
               <span class="unit">reps</span>
             </div>
@@ -895,6 +909,23 @@
     `;
   }
 
+  function loadBlock2LegsPreset() {
+    const day = getDay();
+    day.name = "Saturday: Legs (Hypertrophy)";
+    day.type = "Volume";
+    day.desc = "Block 2 — 3–4×8–10 volume. Hack squat, DB RDL, Bulgarian split squats.";
+    day.exercises = [
+      { id: "b2-e24-" + Date.now(), name: "Hack Squat (or V-Squat)", target: "4 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}] },
+      { id: "b2-e25-" + Date.now(), name: "Dumbbell Romanian Deadlift (or Good Mornings)", target: "3 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 9, done: false}, {lbs: "", reps: 8, done: false}] },
+      { id: "b2-e26-" + Date.now(), name: "Bulgarian Split Squats (Goblet or DB)", target: "3 sets × 8–10 reps/leg", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}] },
+      { id: "b2-e27-" + Date.now(), name: "Seated Leg Curls", target: "3 sets × 8–10 reps", sets: [{lbs: "", reps: 10, done: false}, {lbs: "", reps: 10, done: false}, {lbs: "", reps: 8, done: false}] },
+      { id: "b2-e28-" + Date.now(), name: "Leg Extensions (2s top pause)", target: "3 sets × 10–12 reps", sets: [{lbs: "", reps: 12, done: false}, {lbs: "", reps: 11, done: false}, {lbs: "", reps: 10, done: false}] },
+      { id: "b2-e29-" + Date.now(), name: "Standing Calf Raises", target: "4 sets × 10–12 reps", sets: [{lbs: "", reps: 12, done: false}, {lbs: "", reps: 12, done: false}, {lbs: "", reps: 11, done: false}, {lbs: "", reps: 10, done: false}] }
+    ];
+    saveData();
+    render();
+  }
+
   function updateDayField(field, val) {
     const day = getDay();
     day[field] = val;
@@ -914,7 +945,7 @@
   }
 
   function addNewDay() {
-    const dayName = prompt("Enter day name (e.g., Saturday: Legs or Day 7: Arms):", "Saturday: Legs");
+    const dayName = prompt("Enter day name (e.g., Saturday: Legs or Extra Session):", "Extra Session");
     if (!dayName) return;
 
     const week = getWeek();
@@ -922,8 +953,8 @@
     week.days.push({
       id: newDayId,
       name: dayName,
-      type: "Hypertrophy",
-      desc: "Optional weekend volume session",
+      type: "Volume",
+      desc: "Custom training session",
       notes: "",
       exercises: []
     });
@@ -980,7 +1011,7 @@
   function addSet(exIdx) {
     const day = getDay();
     const ex = day.exercises[exIdx];
-    const lastSet = ex.sets[ex.sets.length - 1] || { lbs: 0, reps: 8 };
+    const lastSet = ex.sets[ex.sets.length - 1] || { lbs: "", reps: 8 };
     ex.sets.push({ lbs: lastSet.lbs, reps: lastSet.reps, done: false });
     saveData();
     renderDayContent();
@@ -1011,13 +1042,13 @@
       name: name,
       target: "3 sets × 8–10 reps",
       sets: [
-        { lbs: 50, reps: 10, done: false },
-        { lbs: 50, reps: 10, done: false },
-        { lbs: 50, reps: 10, done: false }
+        { lbs: "", reps: 10, done: false },
+        { lbs: "", reps: 10, done: false },
+        { lbs: "", reps: 10, done: false }
       ]
     });
     saveData();
-    renderDayContent();
+    render();
   }
 
   function deleteExercise(exIdx) {
@@ -1025,7 +1056,7 @@
       const day = getDay();
       day.exercises.splice(exIdx, 1);
       saveData();
-      renderDayContent();
+      render();
     }
   }
 
@@ -1084,11 +1115,27 @@
     document.getElementById("backupModal").style.display = "none";
   }
 
+  function factoryReset() {
+    if (confirm("Reset everything back to the default Block 2 Monday–Sunday schedule? Any custom logs not backed up will be cleared.")) {
+      localStorage.removeItem(STORAGE_KEY);
+      appData = {
+        currentWeekId: "week-1",
+        currentDayId: "mon",
+        weeks: [
+          { id: "week-1", title: "Week 1", days: JSON.parse(JSON.stringify(DEFAULT_DAYS)) }
+        ]
+      };
+      saveData();
+      closeBackupModal();
+      render();
+    }
+  }
+
   function exportData() {
     const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(appData, null, 2));
     const dlAnchor = document.createElement('a');
     dlAnchor.setAttribute("href", dataStr);
-    dlAnchor.setAttribute("download", `gainsbot_backup_${new Date().toISOString().slice(0,10)}.json`);
+    dlAnchor.setAttribute("download", `gainsbot_block2_backup_${new Date().toISOString().slice(0,10)}.json`);
     dlAnchor.click();
     closeBackupModal();
   }
